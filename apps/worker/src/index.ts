@@ -1,1 +1,1 @@
-console.log("Hi there from worker");
+console.log('Hi there from worker');

@@ -7,18 +7,18 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Plan{
+enum Plan {
   MONTHLY
   YEARLY
 }
 
-enum Difficulty{
+enum Difficulty {
   EASY
   MEDIUM
   HARD
 }
 
-enum Status{
+enum Status {
   QUEUED
   RUNNING
   ACCEPTED
@@ -30,7 +30,7 @@ enum Status{
   INTERNAL_ERROR
 }
 
-enum Language{
+enum Language {
   CPP
   JAVA
   PYTHON
@@ -46,13 +46,13 @@ model User {
   createdAt     DateTime @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
 
-  sessions      Session[]
-  accounts      Account[]
-  subscriptions Subscription[]
-  submissions   Submission[]
-  discussions   Discussion[]
-  bookmarks     Bookmark[]
-  votes         Vote[]
+  sessions        Session[]
+  accounts        Account[]
+  subscriptions   Subscription[]
+  submissions     Submission[]
+  discussions     Discussion[]
+  bookmarks       Bookmark[]
+  votes           Vote[]
   discussionvotes DiscussionVote[]
 }
 
@@ -100,117 +100,125 @@ model Verification {
   @@index([identifier])
 }
 
-model Subscription{
-  id Int @id @default(autoincrement())
-  userId String
-  plan Plan
-  paymentId String @unique
-  startsAt DateTime @default(now()) @db.Timestamptz(3) 
-  endsAt DateTime @db.Timestamptz(3)
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
-  @@index([userId,endsAt])
+model Subscription {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  plan      Plan
+  paymentId String   @unique
+  startsAt  DateTime @default(now()) @db.Timestamptz(3)
+  endsAt    DateTime @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, endsAt])
 }
 
-model Problem{
-  id Int @id @default(autoincrement())
-  slug String @unique
-  title String
-  description String
-  difficulty Difficulty
-  timeLimitMs Int @default(2000)
-  memoryLimitMb Int @default(256)
-  upVotes Int @default(0)
-  downVotes Int @default(0)
+model Problem {
+  id            Int        @id @default(autoincrement())
+  slug          String     @unique
+  title         String
+  description   String
+  difficulty    Difficulty
+  timeLimitMs   Int        @default(2000)
+  memoryLimitMb Int        @default(256)
+  upVotes       Int        @default(0)
+  downVotes     Int        @default(0)
   createdAt     DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime   @updatedAt @db.Timestamptz(3)
 
-  votes Vote[]
-  bookmarks Bookmark[]
-  tags Tag[]
+  votes       Vote[]
+  bookmarks   Bookmark[]
+  tags        Tag[]
   submissions Submission[]
   discussions Discussion[]
-  testCases TestCase[]
+  testCases   TestCase[]
+
   @@index([difficulty])
 }
 
-model Tag{
-  id Int @id @default(autoincrement())
-  name String @unique
+model Tag {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
   problems Problem[]
 }
 
-model TestCase{
-  id Int @id @default(autoincrement())
+model TestCase {
+  id        Int     @id @default(autoincrement())
   problemId Int
-  input String
-  expected String
-  isSample Boolean @default(false)
-  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
+  input     String
+  expected  String
+  isSample  Boolean @default(false)
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
   @@index([problemId])
 }
 
-model Submission{
-  id String @id @default(uuid())
-  userId String
+model Submission {
+  id        String   @id @default(uuid())
+  userId    String
   problemId Int
-  code String
-  language Language
-  status Status @default(QUEUED)
-  runtime Int?
-  memory Int?
-  error String?
+  code      String
+  language  Language
+  status    Status   @default(QUEUED)
+  runtime   Int?
+  memory    Int?
+  error     String?
   createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
-  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
-  @@index([userId,problemId,createdAt])
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, problemId, createdAt])
   @@index([problemId])
-  @@index([status,createdAt])
+  @@index([status, createdAt])
 }
 
-model Discussion{
-  id Int @id @default(autoincrement())
-  userId String
+model Discussion {
+  id        Int              @id @default(autoincrement())
+  userId    String
   problemId Int
-  content String
-  upVotes Int @default(0)
-  downVotes Int @default(0)
-  votes DiscussionVote[]
-  parentId Int?
-  parent Discussion? @relation("Replies",fields: [parentId],references: [id],onDelete: Cascade)
-  replies Discussion[] @relation("Replies")
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  content   String
+  upVotes   Int              @default(0)
+  downVotes Int              @default(0)
+  votes     DiscussionVote[]
+  parentId  Int?
+  parent    Discussion?      @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Discussion[]     @relation("Replies")
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
 
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
-  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
-  @@index([problemId,createdAt])
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId, createdAt])
 }
 
-model DiscussionVote{
-  userId String
+model DiscussionVote {
+  userId       String
   discussionId Int
-  value Int
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
-  discussion Discussion @relation(fields: [discussionId],references: [id],onDelete: Cascade)
-  @@id([userId,discussionId])
+  value        Int
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  discussion   Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, discussionId])
   @@index([discussionId])
 }
 
-model Bookmark{
-  userId String
+model Bookmark {
+  userId    String
   problemId Int
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
-  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
-  @@id([userId,problemId])
+
+  @@id([userId, problemId])
 }
 
-model Vote{
-  userId String
+model Vote {
+  userId    String
   problemId Int
-  value Int
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
-  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
-  @@id([userId,problemId])
+  value     Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@id([userId, problemId])
 }

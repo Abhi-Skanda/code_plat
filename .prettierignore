@@ -1,0 +1,39 @@
+# Dependencies & Package Managers
+node_modules
+.pnpm-store
+pnpm-lock.yaml
+
+# Turborepo & Build Outputs
+.turbo
+dist
+build
+out
+.next
+.vercel
+.output
+
+# Testing & Coverage
+coverage
+.nyc_output
+
+# Generated Code & ORMs (e.g., Prisma)
+**/generated
+**/prisma/migrations
+
+# Environment & Logs
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
