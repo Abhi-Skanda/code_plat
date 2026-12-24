@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Plan{
+  MONTHLY
+  YEARLY
+}
+
+enum Difficulty{
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum Status{
+  QUEUED
+  RUNNING
+  ACCEPTED
+  WRONG_ANSWER
+  TIME_LIMIT
+  MEMORY_LIMIT
+  RUNTIME_ERROR
+  COMPILE_ERROR
+  INTERNAL_ERROR
+}
+
+enum Language{
+  CPP
+  JAVA
+  PYTHON
+  JAVASCRIPT
+}
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions      Session[]
+  accounts      Account[]
+  subscriptions Subscription[]
+  submissions   Submission[]
+  discussions   Discussion[]
+  bookmarks     Bookmark[]
+  votes         Vote[]
+  discussionvotes DiscussionVote[]
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+model Subscription{
+  id Int @id @default(autoincrement())
+  userId String
+  plan Plan
+  paymentId String @unique
+  startsAt DateTime @default(now()) @db.Timestamptz(3) 
+  endsAt DateTime @db.Timestamptz(3)
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  @@index([userId,endsAt])
+}
+
+model Problem{
+  id Int @id @default(autoincrement())
+  slug String @unique
+  title String
+  description String
+  difficulty Difficulty
+  timeLimitMs Int @default(2000)
+  memoryLimitMb Int @default(256)
+  upVotes Int @default(0)
+  downVotes Int @default(0)
+  createdAt     DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @db.Timestamptz(3)
+
+  votes Vote[]
+  bookmarks Bookmark[]
+  tags Tag[]
+  submissions Submission[]
+  discussions Discussion[]
+  testCases TestCase[]
+  @@index([difficulty])
+}
+
+model Tag{
+  id Int @id @default(autoincrement())
+  name String @unique
+  problems Problem[]
+}
+
+model TestCase{
+  id Int @id @default(autoincrement())
+  problemId Int
+  input String
+  expected String
+  isSample Boolean @default(false)
+  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
+  @@index([problemId])
+}
+
+model Submission{
+  id String @id @default(uuid())
+  userId String
+  problemId Int
+  code String
+  language Language
+  status Status @default(QUEUED)
+  runtime Int?
+  memory Int?
+  error String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
+  @@index([userId,problemId,createdAt])
+  @@index([problemId])
+  @@index([status,createdAt])
+}
+
+model Discussion{
+  id Int @id @default(autoincrement())
+  userId String
+  problemId Int
+  content String
+  upVotes Int @default(0)
+  downVotes Int @default(0)
+  votes DiscussionVote[]
+  parentId Int?
+  parent Discussion? @relation("Replies",fields: [parentId],references: [id],onDelete: Cascade)
+  replies Discussion[] @relation("Replies")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
+  @@index([problemId,createdAt])
+}
+
+model DiscussionVote{
+  userId String
+  discussionId Int
+  value Int
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  discussion Discussion @relation(fields: [discussionId],references: [id],onDelete: Cascade)
+  @@id([userId,discussionId])
+  @@index([discussionId])
+}
+
+model Bookmark{
+  userId String
+  problemId Int
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@id([userId,problemId])
+}
+
+model Vote{
+  userId String
+  problemId Int
+  value Int
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  problem Problem @relation(fields: [problemId],references: [id],onDelete: Cascade)
+  @@id([userId,problemId])
+}
