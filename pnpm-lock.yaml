@@ -18,24 +18,6 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
-  apps/api:
-    devDependencies:
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../../packages/typescript-config
-      '@types/node':
-        specifier: 26.4.1
-        version: 26.4.1
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(postcss@8.5.23)(tsx@4.23.16)(typescript@5.9.3)
-      tsx:
-        specifier: ^4
-        version: 4.23.16
-      typescript:
-        specifier: ^5
-        version: 5.9.3
-
   apps/web:
     dependencies:
       '@repo/ui':
