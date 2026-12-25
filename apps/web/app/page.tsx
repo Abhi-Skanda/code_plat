@@ -1,3 +1,4 @@
+import { VerifiedToast } from '../components/VerifiedToast';
 import Image, { type ImageProps } from 'next/image';
 import { Button } from '@repo/ui/button';
 import styles from './page.module.css';
@@ -18,10 +19,16 @@ const ThemeImage = (props: Props) => {
   );
 };
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ verified?: string; error?: string }>;
+}) {
+  const { verified, error } = await searchParams;
   return (
     <div className={styles.page}>
       <main className={styles.main}>
+        {verified && !error && <VerifiedToast />}
         <ThemeImage
           className={styles.logo}
           srcLight="turborepo-dark.svg"
