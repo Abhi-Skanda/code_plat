@@ -1,13 +1,13 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { prisma } from '@repo/db';
+import { db } from '@repo/db';
 import { sendEmail } from './email';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { passwordSchema } from './zod';
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
-  database: prismaAdapter(prisma, {
+  database: prismaAdapter(db, {
     provider: 'postgresql',
   }),
   emailAndPassword: {
