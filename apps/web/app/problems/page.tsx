@@ -14,6 +14,7 @@ export default async function Problems() {
       id: true,
       slug: true,
       title: true,
+      description:true,
       difficulty: true,
       tags: { select: { name: true } },
     },
@@ -30,10 +31,12 @@ export default async function Problems() {
         {problems.map((p) => (
           <li key={p.id}>
             <Link
-              href={`/problems/${p.slug}`}
+              href={
+                `/problems/${p.slug}`
+              }
               className="flex justify-between rounded-md border border-white/15 bg-white/5 p-4 hover:bg-white/10"
             >
-              <span>{p.title}</span>
+              <span>{p.id}. {p.title}</span>
               <span className="text-sm text-white/60">
                 {p.tags.map((t) => t.name).join(", ")} · {p.difficulty}
               </span>
