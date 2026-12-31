@@ -2,8 +2,20 @@
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
 
-export function CodeEditor() {
+export function CodeEditor({problemId}:{problemId:number}) {
   const [code, setCode] = useState("# Read input with input() and print the answer\n");
+  const [submit,setSubmit] = useState(false);
+
+  async function Submit(){
+    setSubmit(true);
+    const res = await fetch("/api/submissions",{
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({problemId,code})
+    });
+    console.log(res.status,await res.json());
+    setSubmit(false);
+  }
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-white/15 bg-white/5">
@@ -17,8 +29,9 @@ export function CodeEditor() {
             Run
           </button>
           <button
-            disabled
-            className="rounded-md bg-white/90 px-4 py-1 text-sm text-black disabled:opacity-50"
+            onClick={Submit}
+            disabled={submit}
+            className="rounded-md bg-white/90 px-4 py-1 text-sm text-black disabled:opacity-50 hover:bg-white/80 hover:cursor-pointer"
           >
             Submit
           </button>

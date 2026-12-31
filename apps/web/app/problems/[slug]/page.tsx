@@ -50,7 +50,7 @@ export default async function ProblemPage({
         </section>
 
         <section className="h-[70vh] md:h-auto md:w-1/2">
-          <CodeEditor />
+          <CodeEditor problemId={problem.id} />
         </section>
       </div>
     </main>
