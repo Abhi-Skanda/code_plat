@@ -55,7 +55,7 @@ function runOnce(code:string,input:string,limits:Limits){
 }
 
 const normalize = (text:string)=>{
-    text.trimEnd().split("\n").map((line)=>line.trimEnd()).join("\n");
+    return text.trimEnd().split("\n").map((line)=>line.trimEnd()).join("\n");
 }
 
 export async function judge(code:string, testCases:{input:string,expected:string}[],limits:Limits)
@@ -66,7 +66,6 @@ export async function judge(code:string, testCases:{input:string,expected:string
         if(result.verdict){
             return {status:result.verdict,error:result.stderr.slice(0,2000) || null};
         }
-        console.log(JSON.stringify({ code, input: test.input, expected: test.expected, got: result.stdout }));
         if(normalize(result.stdout) !== normalize(test.expected)){
             return {status:"WRONG_ANSWER",error:null}
         }

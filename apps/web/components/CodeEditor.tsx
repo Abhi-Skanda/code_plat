@@ -5,16 +5,35 @@ import Editor from "@monaco-editor/react";
 export function CodeEditor({problemId}:{problemId:number}) {
   const [code, setCode] = useState("# Read input with input() and print the answer\n");
   const [submit,setSubmit] = useState(false);
+  const [status,setStatus] = useState("");
 
   async function Submit(){
     setSubmit(true);
-    const res = await fetch("/api/submissions",{
+    setStatus("QUEUED");
+    try{
+       const res = await fetch("/api/submissions",{
       method: "POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({problemId,code})
     });
-    console.log(res.status,await res.json());
-    setSubmit(false);
+    if(!res.ok) return setStatus("Submission failed");
+    const {id} = await res.json(); 
+    for(let i =0; i<30; i++){
+      await new Promise((r)=>{setTimeout(r,1000)});
+      const check = await fetch(`/api/submissions/${id}`);
+      if(!check.ok) return setStatus("Could not fetch the result");
+      const data = await check.json();
+      setStatus(data.status);
+      if(data.status !== "QUEUED" && data.status !== "RUNNING") return;
+    }
+    setStatus("Still processing, Check back later");
+    }
+    catch{
+      setStatus("something went wrong")
+    }
+    finally{
+      setSubmit(false);
+    }
   }
 
   return (
@@ -35,6 +54,7 @@ export function CodeEditor({problemId}:{problemId:number}) {
           >
             Submit
           </button>
+          <span>{status}</span>
         </div>
       </div>
       <div className="min-h-0 flex-1">
