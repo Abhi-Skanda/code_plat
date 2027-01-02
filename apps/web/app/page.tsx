@@ -1,8 +1,8 @@
-import Link from "next/link";
-import { headers } from "next/headers";
-import { auth } from "../lib/auth";
-import { VerifiedToast } from "../components/VerifiedToast";
-import { SignOutButton } from "../components/SignOutButton";
+import Link from 'next/link';
+import { headers } from 'next/headers';
+import { auth } from '../lib/auth';
+import { VerifiedToast } from '../components/VerifiedToast';
+import { SignOutButton } from '../components/SignOutButton';
 
 export default async function Home({
   searchParams,
@@ -17,13 +17,15 @@ export default async function Home({
       {verified && !error && <VerifiedToast />}
 
       <nav className="flex items-center justify-between p-6">
-        <Link href="/" className="text-xl font-bold">𝓨𝓮𝓮𝓽𝓒𝓸𝓭𝓮</Link>
+        <Link href="/" className="text-xl font-bold">
+          𝓨𝓮𝓮𝓽𝓒𝓸𝓭𝓮
+        </Link>
         <div className="flex gap-6 text-white/80">
           <Link href="/problems">Problems</Link>
           {session ? (
             <>
               <Link href="/dashboard">Dashboard</Link>
-              <SignOutButton/>
+              <SignOutButton />
             </>
           ) : (
             <Link href="/signin">Sign In</Link>
